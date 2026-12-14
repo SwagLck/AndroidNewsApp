@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -15,32 +16,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import com.newsapp.app.ui.news.NewsScreen
 import com.newsapp.app.ui.theme.NewsAppTheme
-import android.util.Log
-import androidx.lifecycle.lifecycleScope
-import com.newsapp.app.data.NewsRepository
-import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        lifecycleScope.launch {
-            NewsRepository().getTopHeadlines()
-                .onSuccess { articles ->
-                    Log.d("NewsApp", "Gauta straipsnių: ${articles.size}")
-                    articles.forEach { Log.d("NewsApp", "- ${it.title} (${it.sourceName})") }
-                }
-                .onFailure { error ->
-                    Log.e("NewsApp", "Klaida gaunant naujienas", error)
-                }
-        }
-
         enableEdgeToEdge()
         setContent {
             NewsAppTheme {
@@ -50,7 +34,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@PreviewScreenSizes
 @Composable
 fun NewsAppApp() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
@@ -73,10 +56,17 @@ fun NewsAppApp() {
         }
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
-            )
+            val contentModifier = Modifier.padding(innerPadding)
+
+            when (currentDestination) {
+                AppDestinations.HOME -> NewsScreen(modifier = contentModifier)
+                AppDestinations.FAVORITES -> Box(
+                    modifier = contentModifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Favorites - dar reikes padaryt")
+                }
+            }
         }
     }
 }
@@ -87,21 +77,4 @@ enum class AppDestinations(
 ) {
     HOME("Home", R.drawable.ic_home),
     FAVORITES("Favorites", R.drawable.ic_favorite),
-    PROFILE("Profile", R.drawable.ic_account_box),
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    NewsAppTheme {
-        Greeting("Android")
-    }
 }

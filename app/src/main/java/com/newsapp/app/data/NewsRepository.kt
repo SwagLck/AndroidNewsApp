@@ -15,7 +15,9 @@ class NewsRepository(
     ): Result<List<Article>> {
         return try {
             val response = api.getTopHeadlines(category = category, query = query)
-            val articles = response.articles.orEmpty().mapNotNull { it.toArticle() }
+            val articles = response.articles.orEmpty()
+                .mapNotNull() { it.toArticle() }
+                .distinctBy { it.url }
             Result.success(articles)
         } catch (e: CancellationException) {
             throw e
