@@ -21,10 +21,26 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import com.newsapp.app.ui.theme.NewsAppTheme
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import com.newsapp.app.data.NewsRepository
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        lifecycleScope.launch {
+            NewsRepository().getTopHeadlines()
+                .onSuccess { articles ->
+                    Log.d("NewsApp", "Gauta straipsnių: ${articles.size}")
+                    articles.forEach { Log.d("NewsApp", "- ${it.title} (${it.sourceName})") }
+                }
+                .onFailure { error ->
+                    Log.e("NewsApp", "Klaida gaunant naujienas", error)
+                }
+        }
+
         enableEdgeToEdge()
         setContent {
             NewsAppTheme {
