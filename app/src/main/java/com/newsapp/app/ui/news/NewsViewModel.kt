@@ -15,10 +15,9 @@ sealed interface NewsUiState {
     data class Error(val message: String) : NewsUiState
 }
 
-class NewsViewModel(
-    private val repository: NewsRepository = NewsRepository()
-) : ViewModel() {
+class NewsViewModel : ViewModel(){
 
+    private val repository = NewsRepository
     private val _uiState = MutableStateFlow<NewsUiState>(NewsUiState.Loading)
     val uiState: StateFlow<NewsUiState> = _uiState.asStateFlow()
 

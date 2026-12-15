@@ -6,9 +6,11 @@ import com.newsapp.app.data.remote.NewsApi
 import com.newsapp.app.data.remote.toArticle
 import kotlin.coroutines.cancellation.CancellationException
 
-class NewsRepository(
+object NewsRepository {
     private val api: NewsApi = NetworkModule.newsApi
-) {
+
+    private val articleCache = mutableMapOf<String, Article>()
+
     suspend fun getTopHeadlines(
         category: String? = null,
         query: String? = null
@@ -16,8 +18,11 @@ class NewsRepository(
         return try {
             val response = api.getTopHeadlines(category = category, query = query)
             val articles = response.articles.orEmpty()
-                .mapNotNull() { it.toArticle() }
+                .mapNotNull { it.toArticle() }
                 .distinctBy { it.url }
+
+            articles.forEach { articleCache[it.url] = it }
+
             Result.success(articles)
         } catch (e: CancellationException) {
             throw e
@@ -25,4 +30,5 @@ class NewsRepository(
             Result.failure(e)
         }
     }
+    fun getArticle(url: String): Article? = articleCache[url]
 }

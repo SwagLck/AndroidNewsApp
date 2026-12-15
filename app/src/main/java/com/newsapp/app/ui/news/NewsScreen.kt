@@ -18,6 +18,7 @@ import com.newsapp.app.ui.components.LoadingView
 
 @Composable
 fun NewsScreen(
+    onArticleClick: (Article) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NewsViewModel = viewModel()
 ) {
@@ -32,9 +33,7 @@ fun NewsScreen(
         )
         is NewsUiState.Success -> ArticleList(
             articles = state.articles,
-            onArticleClick = {
-                //reikes dadet
-            },
+            onArticleClick = onArticleClick,
             modifier = modifier
         )
     }
