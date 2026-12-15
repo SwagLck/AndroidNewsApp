@@ -1,0 +1,153 @@
+package com.newsapp.app.ui.detail
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import com.newsapp.app.R
+import com.newsapp.app.data.model.Article
+import com.newsapp.app.util.formatPublishedTime
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ArticleDetailScreen(
+    onBack: () -> Unit,
+    viewModel: ArticleDetailViewModel = viewModel()
+) {
+    val article = viewModel.article
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(article?.sourceName ?: "Article") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = "Back"
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        if (article == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Article not found")
+            }
+        } else {
+            ArticleDetailContent(
+                article = article,
+                modifier = Modifier.padding(innerPadding)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ArticleDetailContent(
+    article: Article,
+    modifier: Modifier = Modifier
+) {
+    val uriHandler = LocalUriHandler.current
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        AsyncImage(
+            model = article.imageUrl,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+        )
+
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = article.title,
+                style = MaterialTheme.typography.headlineSmall
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            val byline = listOfNotNull(
+                article.sourceName,
+                article.author?.takeIf { it.isNotBlank() }
+            ).joinToString(" - ")
+
+            Text(
+                text = byline,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = formatPublishedTime(article.publishedAt),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            if (article.description.isNotBlank()){
+               Text(
+                   text = article.description,
+                   style = MaterialTheme.typography.bodyLarge
+               )
+               Spacer(Modifier.height(12.dp))
+            }
+
+            //This just cleans up the content from NewsAPI, at the very end it adds [+1234]
+            val cleanContent = article.content
+                .replace(Regex("\\[\\+\\d+ chars]$"), "")
+                .trim()
+
+            if (cleanContent.isNotBlank() && cleanContent != article.description) {
+                Text(
+                    text = cleanContent,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+
+            Button(
+                onClick = {uriHandler.openUri(article.url) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Read full article")
+            }
+        }
+    }
+}
