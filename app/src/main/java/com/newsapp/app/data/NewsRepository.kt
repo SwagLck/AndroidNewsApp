@@ -29,7 +29,9 @@ object NewsRepository {
                 .distinctBy { it.url }
 
             articles.forEach { articleCache[it.url] = it }
-            Result.success(articles)
+
+            val cachedArticles = articles.mapNotNull { articleCache[it.url] }
+            Result.success(cachedArticles)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
