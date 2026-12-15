@@ -3,9 +3,13 @@ package com.newsapp.app.ui.news
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.newsapp.app.data.NewsRepository
+import com.newsapp.app.data.local.FavoritesRepository
 import com.newsapp.app.data.model.Article
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -35,6 +39,18 @@ class NewsViewModel : ViewModel() {
     private var activeQuery = ""
 
     private var loadJob: Job? = null
+
+    private val favoritesRepository = FavoritesRepository
+
+    val favoriteUrls: StateFlow<Set<String>> = favoritesRepository.favorites
+        .map { list -> list.map { it.url }.toSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun onFavoriteClick(article: Article){
+        viewModelScope.launch {
+            favoritesRepository.toggleFavorite(article)
+        }
+    }
 
     init {
         loadNews()

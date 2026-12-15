@@ -26,7 +26,9 @@ import com.newsapp.app.util.formatPublishedTime
 @Composable
 fun ArticleCard(
     article: Article,
+    isFavorite: Boolean,
     onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -61,6 +63,11 @@ fun ArticleCard(
                 text = "${article.sourceName} - ${formatPublishedTime(article.publishedAt)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            FavoriteButton(
+                isFavorite = isFavorite,
+                onClick = onFavoriteClick
             )
         }
     }

@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -30,7 +31,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.newsapp.app.R
 import com.newsapp.app.data.model.Article
+import com.newsapp.app.ui.components.FavoriteButton
 import com.newsapp.app.util.formatPublishedTime
+import androidx.compose.runtime.getValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +42,7 @@ fun ArticleDetailScreen(
     viewModel: ArticleDetailViewModel = viewModel()
 ) {
     val article = viewModel.article
+    val isFavorite by viewModel.isFavorite.collectAsState()
 
     Scaffold(
         topBar = {
@@ -49,6 +53,14 @@ fun ArticleDetailScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
                             contentDescription = "Back"
+                        )
+                    }
+                },
+                actions = {
+                    if (article != null) {
+                        FavoriteButton(
+                            isFavorite = isFavorite,
+                            onClick = viewModel::onFavoriteClick
                         )
                     }
                 }

@@ -41,6 +41,7 @@ fun NewsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
+    val favoriteUrls by viewModel.favoriteUrls.collectAsState()
 
     Column(modifier = modifier.fillMaxSize()) {
 
@@ -66,7 +67,9 @@ fun NewsScreen(
 
                 is NewsUiState.Success -> ArticleList(
                     articles = state.articles,
-                    onArticleClick = onArticleClick
+                    favoriteUrls = favoriteUrls,
+                    onArticleClick = onArticleClick,
+                    onFavoriteClick = viewModel::onFavoriteClick
                 )
             }
         }
@@ -133,7 +136,10 @@ private fun CategoryRow(
 @Composable
 fun ArticleList(
     articles: List<Article>,
+    //Set lets us find the url in an instant, List would have to search for it by going through all the elements
+    favoriteUrls: Set<String>,
     onArticleClick: (Article) -> Unit,
+    onFavoriteClick: (Article) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -144,7 +150,9 @@ fun ArticleList(
         items(articles, key = { it.url }) { article ->
             ArticleCard(
                 article = article,
-                onClick = { onArticleClick(article )}
+                isFavorite = article.url in favoriteUrls,
+                onClick = { onArticleClick(article )},
+                onFavoriteClick = { onFavoriteClick(article) }
             )
         }
     }
