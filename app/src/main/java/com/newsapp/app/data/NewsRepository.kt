@@ -1,5 +1,6 @@
 package com.newsapp.app.data
 
+import com.newsapp.app.data.local.FavoritesRepository
 import com.newsapp.app.data.model.Article
 import com.newsapp.app.data.remote.NetworkModule
 import com.newsapp.app.data.remote.NewsApi
@@ -29,7 +30,8 @@ object NewsRepository {
             api.searchEverything(query = query)
         }
 
-    fun getArticle(url: String): Article? = articleCache[url]
+    fun getArticle(url: String): Article? =
+        articleCache[url] ?: FavoritesRepository.getFavorite(url)
 
     private suspend fun getArticles(
         cacheKey: String,

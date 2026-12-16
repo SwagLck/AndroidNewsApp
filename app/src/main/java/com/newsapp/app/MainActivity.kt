@@ -5,7 +5,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -17,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.NavHost
@@ -27,6 +25,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
 import com.newsapp.app.data.model.Article
 import com.newsapp.app.ui.detail.ArticleDetailScreen
+import com.newsapp.app.ui.favorites.FavoritesScreen
 import com.newsapp.app.ui.news.NewsScreen
 import com.newsapp.app.ui.theme.NewsAppTheme
 
@@ -100,12 +99,10 @@ fun MainTabs(onArticleClick: (Article) -> Unit) {
                         modifier = contentModifier
                         )
 
-                AppDestinations.FAVORITES -> Box(
-                    modifier = contentModifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Will bee addedd soon")
-                }
+                AppDestinations.FAVORITES -> FavoritesScreen(
+                    onArticleClick = onArticleClick,
+                    modifier = contentModifier
+                )
             }
         }
     }
