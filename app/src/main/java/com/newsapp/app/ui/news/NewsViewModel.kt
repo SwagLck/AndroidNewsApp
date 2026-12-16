@@ -1,5 +1,6 @@
 package com.newsapp.app.ui.news
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.newsapp.app.data.NewsRepository
@@ -13,11 +14,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.newsapp.app.R
 
 sealed interface NewsUiState {
     data object Loading : NewsUiState
     data class Success(val articles: List<Article>) : NewsUiState
-    data class Error(val message: String) : NewsUiState
+    data class Error(
+        @StringRes val messageRes: Int,
+        val formatArg: String? = null
+    ) : NewsUiState
 }
 
 class NewsViewModel : ViewModel() {
@@ -99,20 +104,17 @@ class NewsViewModel : ViewModel() {
             result
                 .onSuccess { articles ->
                     _uiState.value = if (articles.isEmpty()) {
-                        val message = if(query.isNotEmpty()) {
-                            "No articles found for \"$query\""
+                        if(query.isNotEmpty()) {
+                            NewsUiState.Error(R.string.error_no_results, formatArg = query)
                         } else {
-                            "No articles in this category right now"
+                            NewsUiState.Error(R.string.error_empty_category)
                         }
-                        NewsUiState.Error(message)
                     } else {
                         NewsUiState.Success(articles)
                     }
                 }
                 .onFailure {
-                    _uiState.value = NewsUiState.Error(
-                        "Couldn't load news. \nPlease check your connection"
-                    )
+                    _uiState.value = NewsUiState.Error(R.string.error_network)
                 }
         }
     }

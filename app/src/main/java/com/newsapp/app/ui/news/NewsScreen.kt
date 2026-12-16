@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -61,7 +62,11 @@ fun NewsScreen(
             when (val state = uiState) {
                 is NewsUiState.Loading -> LoadingView(modifier)
                 is NewsUiState.Error -> ErrorView(
-                    message = state.message,
+                    message = if (state.formatArg != null) {
+                        stringResource(state.messageRes, state.formatArg)
+                    } else {
+                        stringResource(state.messageRes)
+                    },
                     onRetry = viewModel::loadNews
                 )
 
@@ -89,10 +94,12 @@ private fun SearchField(
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        placeholder = { Text("Search news...") },
+        placeholder = { Text(stringResource(R.string.search_placeholder)) },
         singleLine = true,
         leadingIcon = {
-            Icon(painterResource(R.drawable.ic_search), contentDescription = "Search")
+            Icon(
+                painterResource(R.drawable.ic_search),
+                contentDescription = stringResource(R.string.clear_search))
         },
         trailingIcon = {
             if (query.isNotEmpty()) {
@@ -127,7 +134,7 @@ private fun CategoryRow(
             FilterChip(
                 selected = category == selected,
                 onClick = { onSelect(category) },
-                label = { Text(category.label) }
+                label = { Text(stringResource(category.labelRes)) }
             )
         }
     }

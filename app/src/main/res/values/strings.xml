@@ -1,3 +1,39 @@
 <resources>
     <string name="app_name">News app</string>
+
+    <!-- Navigacija -->
+    <string name="nav_news">News</string>
+    <string name="nav_favrites">Favorites</string>
+    <string name="back">Back</string>
+
+    <!-- Kategorijos -->
+    <string name="category_general">General</string>
+    <string name="category_business">Business</string>
+    <string name="category_technology">Technology</string>
+    <string name="category_sports">Sports</string>
+    <string name="category_science">Science</string>
+    <string name="category_health">Health</string>
+    <string name="category_entertainment">Entertainment</string>
+
+    <!-- paieska -->
+    <string name="search_placeholder">Search news…</string>
+    <string name="clear_search">Clear search</string>
+
+    <!-- Būsenos -->
+    <string name="retry">Retry</string>
+    <string name="error_network">Couldn\'t load news.\nPlease check your connection</string>
+    <string name="error_no_results">No articles found for \"%1$s\".</string>
+    <string name="error_empty_category">No articles in this category right now.</string>
+
+    <!-- Straipsnis -->
+    <string name="unknown_source">Unknown source</string>
+    <string name="article_meta">%1$s - %2$s</string>
+    <string name="article_title_fallback">Article</string>
+    <string name="article_not_found">Article not found.</string>
+    <string name="read_full_article">Read full article</string>
+
+    <!-- Mėgstami -->
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="favorites_empty">No favorites yet</string>
 </resources>

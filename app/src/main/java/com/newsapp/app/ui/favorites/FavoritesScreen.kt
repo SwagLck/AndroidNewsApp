@@ -11,11 +11,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.newsapp.app.data.model.Article
 import com.newsapp.app.ui.news.ArticleList
+import com.newsapp.app.R
 
 @Composable
 fun FavoritesScreen(
@@ -33,7 +35,7 @@ fun FavoritesScreen(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "No favorites yet",
+                text = stringResource(R.string.favorites_empty),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center
             )
