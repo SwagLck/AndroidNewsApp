@@ -1,5 +1,6 @@
 package com.newsapp.app.ui.components
 
+import android.R.attr.onClick
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,12 +28,12 @@ import com.newsapp.app.util.formatPublishedTime
 fun ArticleCard(
     article: Article,
     isFavorite: Boolean,
-    onClick: () -> Unit,
-    onFavoriteClick: () -> Unit,
+    onClick: (Article) -> Unit,
+    onFavoriteClick: (Article) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
-        onClick = onClick,
+        onClick = { onClick(article) },
         modifier = modifier.fillMaxWidth()
     ) {
         Row(modifier = Modifier.padding((12.dp))) {
@@ -67,7 +68,7 @@ fun ArticleCard(
 
             FavoriteButton(
                 isFavorite = isFavorite,
-                onClick = onFavoriteClick
+                onClick = { onFavoriteClick(article) }
             )
         }
     }

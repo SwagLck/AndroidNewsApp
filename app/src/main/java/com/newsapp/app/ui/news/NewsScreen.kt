@@ -151,8 +151,8 @@ fun ArticleList(
             ArticleCard(
                 article = article,
                 isFavorite = article.url in favoriteUrls,
-                onClick = { onArticleClick(article )},
-                onFavoriteClick = { onFavoriteClick(article) }
+                onClick = onArticleClick,
+                onFavoriteClick = onFavoriteClick
             )
         }
     }
