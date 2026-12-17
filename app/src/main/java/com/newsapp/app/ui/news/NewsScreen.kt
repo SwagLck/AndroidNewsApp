@@ -134,7 +134,7 @@ private fun CategoryRow(
             FilterChip(
                 selected = category == selected,
                 onClick = { onSelect(category) },
-                label = { Text(stringResource(category.labelRes)) }
+                label = { Text(stringResource(category.labelRes())) }
             )
         }
     }
