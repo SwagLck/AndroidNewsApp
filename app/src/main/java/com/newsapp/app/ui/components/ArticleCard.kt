@@ -18,11 +18,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.newsapp.app.data.model.Article
 import com.newsapp.app.util.formatPublishedTime
+import com.newsapp.app.R
 
 @Composable
 fun ArticleCard(
@@ -59,9 +61,15 @@ fun ArticleCard(
                 )
             }
 
+            val sourceName = article.sourceName.ifBlank { stringResource(R.string.unknown_source) }
+
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "${article.sourceName} - ${formatPublishedTime(article.publishedAt)}",
+                text = stringResource(
+                    R.string.article_meta,
+                    sourceName,
+                    formatPublishedTime(article.publishedAt)
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

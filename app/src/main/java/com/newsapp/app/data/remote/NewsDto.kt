@@ -34,7 +34,7 @@ fun ArticleDto.toArticle(): Article? {
         description = description.orEmpty(),
         content = content.orEmpty(),
         author = author,
-        sourceName = source?.name ?: "Unknown source",
+        sourceName = source?.name.orEmpty(),
         imageUrl = urlToImage,
         publishedAt = publishedAt.orEmpty()
     )

@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -18,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.NavType
 import androidx.navigation.compose.rememberNavController
@@ -80,12 +83,17 @@ fun MainTabs(onArticleClick: (Article) -> Unit) {
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
-            AppDestinations.entries.forEach {
+            AppDestinations.entries.forEach { destination ->
                 item(
-                    icon = { Icon(painterResource(it.icon), contentDescription = it.label) },
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
+                    icon = {
+                        Icon(
+                            painterResource(destination.icon),
+                            contentDescription = stringResource(destination.labelRes)
+                        )
+                    },
+                    label = { Text(stringResource(destination.labelRes)) },
+                    selected = destination == currentDestination,
+                    onClick = { currentDestination = destination }
                 )
             }
         }
@@ -109,9 +117,9 @@ fun MainTabs(onArticleClick: (Article) -> Unit) {
 }
 
 enum class AppDestinations(
-    val label: String,
-    val icon: Int,
+    @StringRes val labelRes: Int,
+    @DrawableRes val icon: Int,
 ) {
-    HOME("Home", R.drawable.ic_home),
-    FAVORITES("Favorites", R.drawable.ic_favorite),
+    HOME(R.string.nav_news, R.drawable.ic_home),
+    FAVORITES(R.string.nav_favrites, R.drawable.ic_favorite),
 }

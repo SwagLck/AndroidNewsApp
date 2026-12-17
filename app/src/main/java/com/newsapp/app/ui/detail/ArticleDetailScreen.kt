@@ -34,8 +34,8 @@ import com.newsapp.app.data.model.Article
 import com.newsapp.app.ui.components.FavoriteButton
 import com.newsapp.app.util.formatPublishedTime
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArticleDetailScreen(
     onBack: () -> Unit,
@@ -44,15 +44,21 @@ fun ArticleDetailScreen(
     val article = viewModel.article
     val isFavorite by viewModel.isFavorite.collectAsState()
 
+    val title = when {
+        article == null -> stringResource(R.string.article_title_fallback)
+        article.sourceName.isBlank() -> stringResource(R.string.unknown_source)
+        else -> article.sourceName
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(article?.sourceName ?: "Article") },
+                title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 },
@@ -74,7 +80,7 @@ fun ArticleDetailScreen(
                     .padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Article not found")
+                Text(stringResource(R.string.article_not_found))
             }
         } else {
             ArticleDetailContent(
@@ -116,15 +122,12 @@ private fun ArticleDetailContent(
             Spacer(Modifier.height(8.dp))
 
             val byline = listOfNotNull(
-                article.sourceName,
+                article.sourceName.ifBlank { stringResource(R.string.unknown_source) },
                 article.author?.takeIf { it.isNotBlank() }
             ).joinToString(" - ")
 
-            Text(
-                text = byline,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Text(stringResource(R.string.read_full_article))
+
             Text(
                 text = formatPublishedTime(article.publishedAt),
                 style = MaterialTheme.typography.labelMedium,
