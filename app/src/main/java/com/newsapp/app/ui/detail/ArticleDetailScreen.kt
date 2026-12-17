@@ -126,8 +126,6 @@ private fun ArticleDetailContent(
                 article.author?.takeIf { it.isNotBlank() }
             ).joinToString(" - ")
 
-            Text(stringResource(R.string.read_full_article))
-
             Text(
                 text = formatPublishedTime(article.publishedAt),
                 style = MaterialTheme.typography.labelMedium,
@@ -144,7 +142,7 @@ private fun ArticleDetailContent(
                Spacer(Modifier.height(12.dp))
             }
 
-            //This just cleans up the content from NewsAPI, at the very end it adds [+1234]
+            //This just cleans up the content from NewsAPI, at the very end API response adds [+1234], so we remove it
             val cleanContent = article.content
                 .replace(Regex("\\[\\+\\d+ chars]$"), "")
                 .trim()
@@ -155,13 +153,19 @@ private fun ArticleDetailContent(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(16.dp))
+            } else {
+                Text(
+                    text = (stringResource(R.string.no_description_available)),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Spacer(Modifier.height(16.dp))
             }
 
             Button(
                 onClick = {uriHandler.openUri(article.url) },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Read full article")
+                Text(stringResource(R.string.read_full_article))
             }
         }
     }
